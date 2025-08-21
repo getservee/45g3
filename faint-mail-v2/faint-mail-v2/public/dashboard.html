@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elevate Dashboard</title>
+  <style>
+    body {
+      background-color: #0d0d0d;
+      color: #e6e6e6;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+    }
+    .header {
+      background-color: rgba(18, 18, 18, 0.95);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      background: linear-gradient(90deg, #fff, #aaa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .user-info { display: flex; gap: 12px; align-items: center; }
+    .logout-btn {
+      background: rgba(255,255,255,0.1);
+      border: none; border-radius: 5px;
+      color: #eee; padding: 8px 14px;
+      cursor: pointer; transition: 0.3s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); }
+    .main-content { max-width: 900px; margin: 40px auto; padding: 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px,1fr));
+      gap: 20px;
+    }
+    .stat-card {
+      background: rgba(18,18,18,0.85);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .stat-card h3 { font-size: 14px; color: #aaa; margin-bottom: 8px; }
+    .stat-card p { font-size: 20px; font-weight: 500; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">Elevate Dashboard</div>
+    <div class="user-info">
+      <span>Welcome, <span id="username">User</span></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Account Status</h3>
+        <p id="status">Loading...</p>
+      </div>
+      <div class="stat-card">
+        <h3>Subscription Plan</h3>
+        <p id="plan">Loading...</p>
+      </div>
+      <div class="stat-card">
+        <h3>Expiration Date</h3>
+        <p id="expiry">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      window.location.href = 'index.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const username = urlParams.get('user') || 'User';
+      const owner = urlParams.get('owner') || '1234567890'; // normally set when Discord user logs in
+
+      document.getElementById('username').textContent = username;
+
+      try {
+        const res = await fetch(`/api/user/${username}?owner=${owner}`);
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('status').textContent = data.user.status || "Unknown";
+          document.getElementById('plan').textContent = data.user.plan || "None";
+          document.getElementById('expiry').textContent = data.user.expiration || "N/A";
+        } else {
+          document.getElementById('status').textContent = "Invalid";
+          document.getElementById('plan').textContent = "None";
+          document.getElementById('expiry').textContent = "Expired";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('status').textContent = "Error";
+      }
+    });
+  </script>
+</body>
+</html>
